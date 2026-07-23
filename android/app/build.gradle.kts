@@ -7,8 +7,8 @@ plugins {
 
 android {
     namespace = "com.tricker333.testing"
-    compileSdk = 35
-    ndkVersion = "27.0.12077973"
+    compileSdk = 36
+    ndkVersion = "28.2.13676358"
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
@@ -23,7 +23,7 @@ android {
         applicationId = "com.tricker333.testing"
         // QuickScan doelt op Android 8.0 (API 26) en hoger.
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }

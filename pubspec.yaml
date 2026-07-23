@@ -29,7 +29,7 @@ dependencies:
 
   # Audio (speaker + microfoon)
   audioplayers: ^6.1.0
-  record: ^5.2.1
+  record: ^7.1.0
   path_provider: ^2.1.5
 
   # Opslag & utils
