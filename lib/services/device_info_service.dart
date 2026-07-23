@@ -1,84 +1,98 @@
-import 'package:battery_plus/battery_plus.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/services.dart';
-import 'package:testing/models/device_info.dart';
 
-class DeviceInfoService {
-  static const platform = MethodChannel('com.tricker333.deviceinfo/channel');
+/// Batterijdetails uit de native BatteryManager (temp/health/voltage die
+/// battery_plus niet geeft).
+class BatteryDetails {
+  final int level; // %
+  final double temperature; // °C
+  final int voltage; // mV
+  final String health; // GOOD, OVERHEAT, ...
+  final String status; // CHARGING, DISCHARGING, FULL, ...
+  final bool isCharging;
 
-  static Future<String> getTotalRAM() async {
-    try {
-      final ram = await platform.invokeMethod('getTotalRAM');
-      return '$ram MB';
-    } catch (e) {
-      return 'Unavailable';
-    }
-  }
-
-  static Future<String> getInternalStorage() async {
-    try {
-      final storage = await platform.invokeMethod('getInternalStorage');
-      return '$storage MB';
-    } catch (e) {
-      return 'Unavailable';
-    }
-  }
-
-  static Future<DeviceInfo> getDeviceInfo() async {
-    final deviceInfoPlugin = DeviceInfoPlugin();
-    final battery = Battery();
-    final batteryLevel = await battery.batteryLevel;
-    final connectivityResults = await Connectivity().checkConnectivity();
-    final network = _getNetworkNameFromList(connectivityResults);
-
-    final androidInfo = await deviceInfoPlugin.androidInfo;
-
-    final ram = await getTotalRAM();
-    final storage = await getInternalStorage();
-
-    return DeviceInfo(
-      imei: 'Unavailable',
-      brand: androidInfo.brand,
-      model: androidInfo.model,
-      ram: await DeviceInfoNative.getTotalRAM(),
-      storage: storage,
-      battery: batteryLevel,
-      network: network,
-    );
-  }
-
-  static String _getNetworkNameFromList(List<ConnectivityResult> results) {
-    if (results.contains(ConnectivityResult.wifi)) {
-      return "Wi-Fi";
-    } else if (results.contains(ConnectivityResult.mobile)) {
-      return "Mobile Data";
-    } else if (results.contains(ConnectivityResult.ethernet)) {
-      return "Ethernet";
-    } else {
-      return "No Connection";
-    }
-  }
+  const BatteryDetails({
+    required this.level,
+    required this.temperature,
+    required this.voltage,
+    required this.health,
+    required this.status,
+    required this.isCharging,
+  });
 }
 
-class DeviceInfoNative {
-  static const platform = MethodChannel('com.tricker333.deviceinfo/channel');
+/// Brug naar native Android (Kotlin) voor info die Flutter-plugins niet
+/// betrouwbaar geven: IMEI, batterijdetails, Bluetooth-status, knop-events.
+class DeviceInfoService {
+  static const _channel = MethodChannel('quickscan/native');
 
-  static Future<String> getTotalRAM() async {
+  /// Auto-detect merk + model via device_info_plus. Werkt zonder permissies.
+  static Future<String> detectModel() async {
     try {
-      final ram = await platform.invokeMethod('getTotalRAM');
-      return '$ram MB';
-    } catch (e) {
-      return 'Unavailable';
+      final info = await DeviceInfoPlugin().androidInfo;
+      final brand = info.manufacturer.isNotEmpty ? info.manufacturer : info.brand;
+      return '${_capitalize(brand)} ${info.model}'.trim();
+    } catch (_) {
+      return '';
     }
   }
 
-  static Future<String> getInternalStorage() async {
+  /// Probeer de IMEI native uit te lezen. Op Android 10+ blokkeert het OS dit
+  /// voor niet-systeem-apps → dan null (handmatig invullen).
+  static Future<String?> detectImei() async {
     try {
-      final storage = await platform.invokeMethod('getInternalStorage');
-      return '$storage MB';
-    } catch (e) {
-      return 'Unavailable';
+      final imei = await _channel.invokeMethod<String>('getImei');
+      if (imei == null || imei.isEmpty) return null;
+      return imei;
+    } catch (_) {
+      return null;
     }
   }
+
+  static Future<BatteryDetails?> batteryDetails() async {
+    try {
+      final map = await _channel.invokeMethod<Map>('getBatteryDetails');
+      if (map == null) return null;
+      return BatteryDetails(
+        level: (map['level'] as num?)?.toInt() ?? -1,
+        temperature: (map['temperature'] as num?)?.toDouble() ?? -1,
+        voltage: (map['voltage'] as num?)?.toInt() ?? -1,
+        health: (map['health'] as String?) ?? 'UNKNOWN',
+        status: (map['status'] as String?) ?? 'UNKNOWN',
+        isCharging: (map['isCharging'] as bool?) ?? false,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<bool> isBluetoothSupported() async {
+    try {
+      return await _channel.invokeMethod<bool>('isBluetoothSupported') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> isBluetoothOn() async {
+    try {
+      return await _channel.invokeMethod<bool>('isBluetoothOn') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Vraagt native welke fysieke knoppen sinds de vorige oproep zijn ingedrukt
+  /// (volume up/down). Reset de native buffer.
+  static Future<List<String>> pollPressedButtons() async {
+    try {
+      final list = await _channel.invokeMethod<List>('getAndResetPressedKeys');
+      return (list ?? const []).map((e) => e.toString()).toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static String _capitalize(String s) =>
+      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 }
