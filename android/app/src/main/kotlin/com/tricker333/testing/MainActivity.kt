@@ -15,8 +15,14 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val channelName = "quickscan/native"
 
-    // Buffer van ingedrukte fysieke knoppen (voor de knoppen-test).
-    private val pressedKeys = LinkedHashSet<String>()
+    // Wachtrij van ingedrukte fysieke knoppen (knoppen-test + knop-navigatie).
+    // Een geordende lijst zodat de navigatie de volgorde/herhaling behoudt; de
+    // knoppen-test gebruikt gewoon `contains`.
+    private val pressedKeys = ArrayList<String>()
+
+    // Wanneer aan, sturen de volumeknoppen de UI-navigatie aan en wordt de toets
+    // geconsumeerd (systeemvolume verandert niet). De knoppen-test zet dit uit.
+    @Volatile private var navModeEnabled = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -33,6 +39,10 @@ class MainActivity : FlutterActivity() {
                         pressedKeys.clear()
                         result.success(keys)
                     }
+                    "setKeyNavMode" -> {
+                        navModeEnabled = call.argument<Boolean>("enabled") ?: false
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -40,10 +50,26 @@ class MainActivity : FlutterActivity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         when (keyCode) {
-            KeyEvent.KEYCODE_VOLUME_UP -> pressedKeys.add("volume_up")
-            KeyEvent.KEYCODE_VOLUME_DOWN -> pressedKeys.add("volume_down")
+            KeyEvent.KEYCODE_VOLUME_UP -> {
+                pressedKeys.add("volume_up")
+                if (navModeEnabled) return true
+            }
+            KeyEvent.KEYCODE_VOLUME_DOWN -> {
+                pressedKeys.add("volume_down")
+                if (navModeEnabled) return true
+            }
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+        if (navModeEnabled &&
+            (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)
+        ) {
+            // Toets consumeren zodat het volumepaneel niet verschijnt.
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
     }
 
     private fun getImei(): String? {

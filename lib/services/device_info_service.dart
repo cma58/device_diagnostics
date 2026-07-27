@@ -93,6 +93,14 @@ class DeviceInfoService {
     }
   }
 
+  /// Zet knop-navigatie aan/uit in de native laag. Aan = volumeknoppen worden
+  /// geconsumeerd (systeemvolume verandert niet) en sturen de UI-navigatie aan.
+  static Future<void> setKeyNavMode(bool enabled) async {
+    try {
+      await _channel.invokeMethod('setKeyNavMode', {'enabled': enabled});
+    } catch (_) {}
+  }
+
   static String _capitalize(String s) =>
       s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 }

@@ -223,6 +223,28 @@ class _IntakeScreenState extends ConsumerState<IntakeScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 56,
+              child: OutlinedButton.icon(
+                onPressed: () => context.go('/autoscan'),
+                icon: const Icon(Icons.bolt),
+                label: const Text(
+                  '⚡ Auto-scan (kapot scherm)',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(top: 6),
+              child: Text(
+                'Werkt zonder touch: sla het formulier over en draai automatisch '
+                'alle tests die geen bediening nodig hebben. '
+                'Tip: navigeer met de volumeknoppen (omlaag = volgende, '
+                'omhoog = kiezen).',
+                style: TextStyle(color: Colors.black54, fontSize: 12),
+              ),
+            ),
           ],
         ),
       ),

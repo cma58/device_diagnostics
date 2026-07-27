@@ -105,6 +105,33 @@ locatie — nodig voor de betreffende tests.
 
 ---
 
+## Toestel met kapot touchscreen
+
+Komt er een toestel binnen waarvan het scherm niet (meer) op aanraking reageert?
+Dan is de app toch te gebruiken:
+
+- **⚡ Auto-scan modus** — op het innameformulier de knop *"Auto-scan (kapot
+  scherm)"*. De app slaat het formulier over en draait automatisch alle tests die
+  géén bediening nodig hebben (batterij, sensoren, wifi, bluetooth, gps, opladen) en
+  maakt meteen een rapport. De interactieve tests komen als NVT in het rapport.
+- **Knop-navigatie (zonder extra hardware)** — bedien de hele app met de fysieke
+  volumeknoppen:
+  - **Volume omlaag** = volgende knop (blauwe markering verspringt).
+  - **Volume omhoog** = de gemarkeerde knop kiezen.
+
+  Zo kun je de flow doorlopen zonder het scherm aan te raken. Alleen tekst typen op
+  het innameformulier vereist nog een toetsenbord/muis.
+- **USB-OTG-muis (noodoplossing)** — steek een muis via een OTG-adapter in de
+  USB-poort; er verschijnt een cursor waarmee je alles bedient (ook om een
+  vergrendeld toestel te ontgrendelen — USB-HID werkt meestal op het lockscreen,
+  ook al blokkeert nieuwe Android de USB-**data** zolang het toestel vergrendeld is).
+- **scrcpy / ADB (pc)** — spiegel en bestuur het toestel vanaf een computer. Let op:
+  ADB werkt pas nadat het toestel ontgrendeld en geautoriseerd is.
+
+> De app zelf draait niet op het vergrendelscherm; ontgrendelen (pincode van de klant
+> of een OTG-muis) blijft dus een aparte stap. Zodra QuickScan open staat, is verder
+> géén USB nodig.
+
 ## Instellingen
 
 - **Bedrijfsnaam**: pas `AppConfig.companyName` aan in `lib/theme.dart`.

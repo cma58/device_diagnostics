@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_router.dart';
+import 'services/key_nav.dart';
 import 'theme.dart';
 
 void main() {
@@ -18,6 +19,8 @@ class QuickScanApp extends StatelessWidget {
       title: 'QuickScan Diagnose',
       theme: buildQuickScanTheme(),
       routerConfig: appRouter,
+      builder: (context, child) =>
+          HardwareKeyNavigator(child: child ?? const SizedBox.shrink()),
     );
   }
 }

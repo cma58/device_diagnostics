@@ -52,5 +52,44 @@ ThemeData buildQuickScanTheme() {
       contentPadding:
           const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
+    // Duidelijk zichtbare focus-markering voor bediening met de volumeknoppen.
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ButtonStyle(
+        side: _focusRing(null),
+        overlayColor: _focusOverlay(),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: ButtonStyle(
+        // Behoud een normale rand; dik blauw wanneer gemarkeerd.
+        side: _focusRing(const BorderSide(color: Color(0xFFBDBDBD))),
+        overlayColor: _focusOverlay(),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: ButtonStyle(overlayColor: _focusOverlay()),
+    ),
   );
+}
+
+const _focusBlue = Color(0xFF1565C0);
+
+/// Dikke blauwe rand bij focus; anders [normal] (mag null zijn).
+WidgetStateProperty<BorderSide?> _focusRing(BorderSide? normal) {
+  return WidgetStateProperty.resolveWith<BorderSide?>((states) {
+    if (states.contains(WidgetState.focused)) {
+      return const BorderSide(color: _focusBlue, width: 4);
+    }
+    return normal;
+  });
+}
+
+/// Sterke overlay-tint bij focus; andere statussen vallen op de standaard terug.
+WidgetStateProperty<Color?> _focusOverlay() {
+  return WidgetStateProperty.resolveWith<Color?>((states) {
+    if (states.contains(WidgetState.focused)) {
+      return _focusBlue.withValues(alpha: 0.28);
+    }
+    return null;
+  });
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/test_result.dart';
 import '../../services/device_info_service.dart';
+import '../../services/key_nav.dart';
 import '../../widgets/pass_fail_bar.dart';
 import '../../widgets/test_scaffold.dart';
 import 'test_common.dart';
@@ -30,6 +31,9 @@ class _ButtonsTestScreenState extends State<ButtonsTestScreen> {
   @override
   void initState() {
     super.initState();
+    // Deze test wil rúwe volumedrukken zien: pauzeer de knop-navigatie zodat
+    // die de toetsen niet wegvangt of consumeert.
+    KeyNav.instance.suspend();
     _timer = Timer.periodic(const Duration(milliseconds: 400), (_) => _poll());
   }
 
@@ -56,6 +60,8 @@ class _ButtonsTestScreenState extends State<ButtonsTestScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    // Knop-navigatie weer inschakelen voor de volgende schermen.
+    KeyNav.instance.resume();
     super.dispose();
   }
 
